@@ -1,11 +1,14 @@
 package com.ing.workshop.service;
 
 import com.ing.workshop.model.LogDocument;
+import com.ing.workshop.service.FailureRateService.SpikeStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -34,7 +37,17 @@ public class IncidentService {
      * Step 8: Incident Analysis (RCA) - analyze logs with AI.
      */
     public String analyze() {
-        //TODO: implement the Step 5, Step 6 and Step 8 logic here
+        logger.info("Starting incident analysis");
+
+        // Step 5: Check for spike
+        SpikeStatus spikeStatus = failureRateService.getSpikeStatus();
+
+        if (!spikeStatus.spikeDetected()) {
+            logger.info("No spike detected. Skipping analysis.");
+            return buildSkippedResponse(spikeStatus);
+        }
+
+        logger.warn("Spike detected! Proceeding with analysis.");
         return performAnalysis();
     }
 
@@ -78,14 +91,16 @@ public class IncidentService {
         String timestamp = formatTimestamp(new Date());
         String incidents = formatIncidents(analyses);
         String summary = generateSummary(incidents);                           // Step 8
+        List<List<Integer>> similarGroups = detectSimilarIncidents(analyses);
 
         return """
             {
               "summary": {
                 "totalIncidents": %d,
                 "analysisTimestamp": "%s",
-                "overallSummary": "%s"
-                              },
+                "overallSummary": "%s",
+                "similarIncidentGroups": %s
+              },
               "incidents": [
             %s
               ]
@@ -93,8 +108,20 @@ public class IncidentService {
                 logs.size(), 
                 timestamp, 
                 escapeJson(summary), 
+                formatGroups(similarGroups),
                 incidents
             );
+    }
+
+    private String buildSkippedResponse(SpikeStatus status) {
+        return """
+            {
+              "status": "skipped",
+              "reason": "No error spike detected. Analysis not triggered.",
+              "errorCount": %d,
+              "threshold": %d
+            }
+            """.formatted(status.errorCount(), status.threshold());
     }
 
     /**
@@ -102,8 +129,29 @@ public class IncidentService {
      */
     private String buildAnalysisPrompt(LogDocument log) {
         String timestamp = formatTimestamp(new Date(log.getTimestamp()));
-        //TODO: implement the prompt construction logic here to include log details, severity, and confidence
-        return "".formatted(log.getServiceName(), timestamp, log.getMessage());
+
+        return """
+            Act as a Senior SRE. Analyze the error log provided.
+            Identify the service at fault, the root cause, and suggested fix.
+            Be concise and specific to this single incident.
+            Classify severity as SEV1 (Service unavailable), SEV2 (Degraded), or SEV3 (Partial failure).
+            Estimate confidence in your analysis from 0.0 to 1.0.
+            Return result in JSON format:
+            {
+              "service": "string",
+              "timestamp": "string",
+              "message": "string",
+              "rootCause": "string",
+              "remediation": "string",
+              "severity": "string",
+              "confidence": "number"
+            }
+
+            Log:
+            Service: %s
+            Timestamp: %s
+            Message: %s
+            """.formatted(log.getServiceName(), timestamp, log.getMessage());
     }
 
     /**
@@ -111,21 +159,78 @@ public class IncidentService {
      */
     private String generateSummary(String incidentsJson) {
         logger.info("Generating overall summary");
-        //TODO implement the logic to generate a concise summary of all incidents using AI, including common root causes and recommendations
-        String prompt = "".formatted(incidentsJson);
+
+        String prompt = """
+            Based on the following incident analyses, provide a 2-sentence summary of what likely caused the outages.
+            Focus on identifying common patterns or root causes across all incidents.
+
+            Incidents:
+            %s
+            """.formatted(incidentsJson);
 
         return callAI(prompt);
     }
 
+    /**
+     * Check if two incidents are similar for deduplication.
+     */
+    private boolean areIncidentsSimilar(String rca1, String rca2) {
+        String prompt = """
+            Are the following two incidents likely related?
+            Respond with only "Yes" or "No".
+
+            Incident 1:
+            %s
+
+            Incident 2:
+            %s
+            """.formatted(rca1, rca2);
+
+        String result = callAI(prompt);
+        return "Yes".equalsIgnoreCase(result != null ? result.trim() : "");
+    }
+
     private String callAI(String prompt) {
         try {
-            //TODO implement the logic to call the AI model with the given prompt and return the response
-            return "";
+            return chatModel.call(new Prompt(prompt)).getResult().getOutput().getText();
         } catch (Exception e) {
             logger.error("AI call failed: {}", e.getMessage());
             return null;
         }
     }
+
+    /**
+     * Incident Deduplication - group similar incidents together.
+     */
+    private List<List<Integer>> detectSimilarIncidents(List<String> analyses) {
+        logger.info("Detecting similar incidents");
+
+        List<List<Integer>> groups = new ArrayList<>();
+        boolean[] grouped = new boolean[analyses.size()];
+
+        for (int i = 0; i < analyses.size(); i++) {
+            if (grouped[i]) continue;
+
+            List<Integer> group = new ArrayList<>();
+            group.add(i);
+            grouped[i] = true;
+
+            for (int j = i + 1; j < analyses.size(); j++) {
+                if (!grouped[j] && areIncidentsSimilar(analyses.get(i), analyses.get(j))) {
+                    group.add(j);
+                    grouped[j] = true;
+                }
+            }
+
+            if (group.size() > 1) {
+                groups.add(group);
+            }
+        }
+
+        logger.info("Found {} similar incident groups", groups.size());
+        return groups;
+    }
+
 
     private String buildFallbackAnalysis(LogDocument log) {
         return """

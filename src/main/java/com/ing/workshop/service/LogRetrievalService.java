@@ -22,7 +22,7 @@ public class LogRetrievalService {
      */
     public List<LogDocument> getErrorLogs() {
         logger.info("Retrieving error logs");
-        List<LogDocument> logs = null; //TODO: implement log retrieval logic using repository
+        List<LogDocument> logs = repository.findByLevel("ERROR");
         logger.info("Retrieved {} error logs", logs.size());
         return logs;
     }
