@@ -1,0 +1,110 @@
+{
+  "info": {
+    "name": "AI Incident Analyzer",
+    "description": "API collection for AI-Assisted Log Analysis Workshop",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Analyze Incidents",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/incidents/analyze",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "incidents", "analyze"]
+        },
+        "description": "Triggers incident analysis. Checks for error spike first, then retrieves logs and performs AI-based RCA.\n\nWorkshop Steps:\n- Step 5: Spike Detection\n- Step 6: Log Retrieval\n- Step 8: RCA Analysis"
+      },
+      "response": [
+        {
+          "name": "Spike Detected - Full Analysis",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"summary\": {\n    \"totalIncidents\": 3,\n    \"analysisTimestamp\": \"2026-04-21 10:30:00\",\n    \"overallSummary\": \"Database connection pool exhaustion caused cascading failures across order-service and payment-service.\",\n    \"similarIncidentGroups\": [[0, 2]]\n  },\n  \"incidents\": [\n    {\n      \"service\": \"db-service\",\n      \"timestamp\": \"2026-04-21 10:29:55\",\n      \"message\": \"Connection pool exhausted\",\n      \"rootCause\": \"Max connections reached\",\n      \"remediation\": \"Increase pool size or optimize queries\",\n      \"severity\": \"SEV1\",\n      \"confidence\": 0.92\n    }\n  ]\n}"
+        },
+        {
+          "name": "No Spike - Skipped",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"status\": \"skipped\",\n  \"reason\": \"No error spike detected. Analysis not triggered.\",\n  \"errorCount\": 2,\n  \"threshold\": 5\n}"
+        },
+        {
+          "name": "No Logs Found",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"status\": \"no_logs\",\n  \"reason\": \"No error logs found\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Health Check - Elasticsearch",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:9200/_cluster/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "9200",
+          "path": ["_cluster", "health"]
+        },
+        "description": "Check if Elasticsearch is running and healthy."
+      },
+      "response": []
+    },
+    {
+      "name": "View Logs Index",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:9200/app-logs/_search?pretty&size=20",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "9200",
+          "path": ["app-logs", "_search"],
+          "query": [
+            { "key": "pretty", "value": null },
+            { "key": "size", "value": "20" }
+          ]
+        },
+        "description": "View logs stored in Elasticsearch app-logs index."
+      },
+      "response": []
+    },
+    {
+      "name": "Count Error Logs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:9200/app-logs/_count?q=level:ERROR",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "9200",
+          "path": ["app-logs", "_count"],
+          "query": [
+            { "key": "q", "value": "level:ERROR" }
+          ]
+        },
+        "description": "Count ERROR level logs in Elasticsearch."
+      },
+      "response": []
+    }
+  ]
+}
+

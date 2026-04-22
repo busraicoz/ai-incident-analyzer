@@ -1,0 +1,132 @@
+{
+  "totalLogs" : 21,
+  "exportDate" : "2026-04-20 07:19:09",
+  "exportTimestamp" : 1776723549268,
+  "logs" : [ {
+    "id" : "8b72c0c0-d6e5-4434-8257-435fb325e7db",
+    "serviceName" : "db-service",
+    "message" : "Connection pool exhausted. Timeout waiting for idle connection after 30000ms.",
+    "level" : "ERROR",
+    "timestamp" : 1776721232393
+  }, {
+    "id" : "7eba9d19-3f3f-4240-a9b7-eae12ef0bb90",
+    "serviceName" : "order-service",
+    "message" : "Failed to persist transaction. Database unreachable or timing out.",
+    "level" : "ERROR",
+    "timestamp" : 1776721234393
+  }, {
+    "id" : "f71d14f5-685d-4b0c-9183-3dc835c34086",
+    "serviceName" : "api-gateway",
+    "message" : "Upstream order-service returned 503 Service Unavailable for /v1/checkout",
+    "level" : "ERROR",
+    "timestamp" : 1776721236393
+  }, {
+    "id" : "ea6ba9cc-6d78-448e-862e-b1e66c800b79",
+    "serviceName" : "order-service",
+    "message" : "Max retries reached. Aborting transaction.",
+    "level" : "ERROR",
+    "timestamp" : 1776721236893
+  }, {
+    "id" : "8f12a1ec-47f9-4488-a960-69b8fe469ef3",
+    "serviceName" : "database-service",
+    "message" : "Database connection timeout after 30000ms - max pool connections reached",
+    "level" : "ERROR",
+    "timestamp" : 1776721195516
+  }, {
+    "id" : "678f11d1-0123-457e-9652-31b6378202f9",
+    "serviceName" : "api-gateway",
+    "message" : "Deadlock detected in thread pool - retry mechanism triggered",
+    "level" : "ERROR",
+    "timestamp" : 1776721210516
+  }, {
+    "id" : "aecc2719-991b-4b69-b9f3-7d18e105a7f1",
+    "serviceName" : "payment-service",
+    "message" : "Connection timeout retry failed 3 times - upstream service unreachable",
+    "level" : "ERROR",
+    "timestamp" : 1776721225516
+  }, {
+    "id" : "de5b4aaa-f97f-4685-9619-b842a82e1799",
+    "serviceName" : "cache-service",
+    "message" : "Failed to allocate memory for cache - retry allocation in progress",
+    "level" : "ERROR",
+    "timestamp" : 1776721240516
+  }, {
+    "id" : "38ddeb28-2399-412c-9a88-d0efc9e8610f",
+    "serviceName" : "notification-service",
+    "message" : "Timeout waiting for downstream service - connection timeout after 5000ms",
+    "level" : "ERROR",
+    "timestamp" : 1776721250516
+  }, {
+    "id" : "ec808624-10d0-430f-8483-3137ff6ad475",
+    "serviceName" : "db-service",
+    "message" : "Connection pool exhausted. Timeout waiting for idle connection after 30000ms.",
+    "level" : "ERROR",
+    "timestamp" : 1776721301604
+  }, {
+    "id" : "d365632e-f053-4f7e-b77c-4cbd13630ef4",
+    "serviceName" : "order-service",
+    "message" : "Failed to persist transaction. Database unreachable or timing out.",
+    "level" : "ERROR",
+    "timestamp" : 1776721303604
+  }, {
+    "id" : "b9dacdd9-a285-41f0-9453-94f27bbffd1a",
+    "serviceName" : "api-gateway",
+    "message" : "Upstream order-service returned 503 Service Unavailable for /v1/checkout",
+    "level" : "ERROR",
+    "timestamp" : 1776721305604
+  }, {
+    "id" : "96b5e1d9-5658-4053-8390-dbbb16018dc9",
+    "serviceName" : "order-service",
+    "message" : "Max retries reached. Aborting transaction.",
+    "level" : "ERROR",
+    "timestamp" : 1776721306104
+  }, {
+    "id" : "6f1b1b86-28a5-45b8-92bc-dd976b3b6e66",
+    "serviceName" : "db-service",
+    "message" : "Connection pool exhausted. Timeout waiting for idle connection after 30000ms.",
+    "level" : "ERROR",
+    "timestamp" : 1776722813720
+  }, {
+    "id" : "df3add74-7501-4cd8-a4b5-567d74f5ba10",
+    "serviceName" : "order-service",
+    "message" : "Failed to persist transaction. Database unreachable or timing out.",
+    "level" : "ERROR",
+    "timestamp" : 1776722815720
+  }, {
+    "id" : "dd7617c9-f155-4fed-abd1-2be2cc1804a9",
+    "serviceName" : "api-gateway",
+    "message" : "Upstream order-service returned 503 Service Unavailable for /v1/checkout",
+    "level" : "ERROR",
+    "timestamp" : 1776722817720
+  }, {
+    "id" : "c22116c7-ea30-46a6-81b1-02ed3351d7f1",
+    "serviceName" : "order-service",
+    "message" : "Retrying database connection (attempt 1 of 3) failed",
+    "level" : "ERROR",
+    "timestamp" : 1776722816220
+  }, {
+    "id" : "fae92abc-f40a-4c1a-a02e-d4bdfd72c1a3",
+    "serviceName" : "db-service",
+    "message" : "Connection pool exhausted. Timeout waiting for idle connection after 30000ms.",
+    "level" : "ERROR",
+    "timestamp" : 1776723538468
+  }, {
+    "id" : "c90de496-b034-44e3-abd1-a2ac6acf59fd",
+    "serviceName" : "order-service",
+    "message" : "Failed to persist transaction. Database unreachable or timing out.",
+    "level" : "ERROR",
+    "timestamp" : 1776723540468
+  }, {
+    "id" : "91846ce1-ec95-43f0-af84-efc6e97ecce8",
+    "serviceName" : "api-gateway",
+    "message" : "Upstream order-service returned 503 Service Unavailable for /v1/checkout",
+    "level" : "ERROR",
+    "timestamp" : 1776723542468
+  }, {
+    "id" : "77171bde-18df-436f-b983-16e978ee9ffe",
+    "serviceName" : "order-service",
+    "message" : "Retrying database connection (attempt 1 of 3) failed",
+    "level" : "ERROR",
+    "timestamp" : 1776723540968
+  } ]
+}
